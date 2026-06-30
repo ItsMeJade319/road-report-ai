@@ -39,6 +39,6 @@ module RoadReportAi
     # Don't generate system test files.
     config.generators.system_tests = nil
 
-    config.session_store :cache_store, key: "_road_report_ai_session"
+    config.session_store :active_record_store, key: "_road_report_ai_session"
   end
 end
