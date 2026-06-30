@@ -1,0 +1,75 @@
+<div class="flex flex-col h-[calc(100vh-140px)]" data-controller="chat">
+  <div class="mb-4 flex items-start justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Traffic AI Assistant</h1>
+      <p class="text-gray-500 text-sm mt-1">Ask me about any route in Bali — I'll check the latest crowd-sourced reports.</p>
+    </div>
+    <% if @messages.any? %>
+      <%= button_to "Clear", chat_path, method: :delete,
+          class: "text-xs text-gray-400 hover:text-red-500 cursor-pointer mt-1" %>
+    <% end %>
+  </div>
+
+  <!-- Chat messages -->
+  <div class="flex-1 overflow-y-auto space-y-4 mb-4 pb-2" id="chat-messages" data-chat-target="messages">
+    <% if @messages.empty? %>
+      <div class="text-center text-gray-400 mt-16" id="empty-state">
+        <div class="text-5xl mb-3">🛵</div>
+        <p class="text-lg font-medium text-gray-500">Ask about any route!</p>
+        <p class="text-sm mt-1">e.g. "Is it safe to go from Seminyak to Ubud right now?"</p>
+        <div class="mt-6 grid grid-cols-1 gap-2 max-w-sm mx-auto">
+          <% [
+            "Is Kuta to Canggu clear this morning?",
+            "Any accidents on the way to Uluwatu?",
+            "How's traffic around Denpasar right now?",
+            "Best route from Ubud to Seminyak?"
+          ].each do |suggestion| %>
+            <button
+              data-action="click->chat#suggest"
+              data-question="<%= suggestion %>"
+              class="text-left text-sm bg-orange-50 border border-orange-200 text-orange-700 rounded-lg px-4 py-2 hover:bg-orange-100 cursor-pointer">
+              <%= suggestion %>
+            </button>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <% @messages.each do |msg| %>
+        <% if msg["role"] == "user" %>
+          <div class="flex justify-end">
+            <div class="bg-orange-500 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-xs shadow-sm">
+              <%= msg["content"] %>
+            </div>
+          </div>
+        <% else %>
+          <div class="flex justify-start">
+            <div class="bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-sm shadow-sm">
+              <div class="text-xs text-orange-500 font-semibold mb-1">🛵 Traffic AI</div>
+              <div class="text-sm leading-relaxed markdown"><%= render_markdown(msg["content"]) %></div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Input form -->
+  <%= form_with url: chat_path, method: :post,
+      data: { action: "turbo:submit-start->chat#onSubmitStart" },
+      class: "flex gap-2 items-end" do |f| %>
+    <div class="flex-1">
+      <%= f.text_field :question,
+          placeholder: "Where are you going? (e.g. Seminyak to Ubud)",
+          autocomplete: "off",
+          data: { "chat-target": "input" },
+          class: "w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent" %>
+    </div>
+    <%= f.submit "Ask",
+        data: { "chat-target": "submit" },
+        class: "bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-3 rounded-xl text-sm cursor-pointer transition-colors" %>
+  <% end %>
+</div>
+
+<script>
+  document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+</script>

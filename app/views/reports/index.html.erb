@@ -1,0 +1,36 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-800">Recent Traffic Reports</h1>
+  <%= link_to "+ New Report", new_report_path,
+      class: "bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors" %>
+</div>
+
+<% if @reports.empty? %>
+  <div class="text-center text-gray-400 mt-16">
+    <div class="text-5xl mb-3">📋</div>
+    <p class="text-lg font-medium text-gray-500">No reports yet</p>
+    <p class="text-sm mt-1">Be the first to report a traffic incident in Bali!</p>
+    <%= link_to "Submit a report", new_report_path, class: "mt-4 inline-block text-orange-500 hover:underline text-sm" %>
+  </div>
+<% else %>
+  <div class="space-y-4">
+    <% @reports.each do |report| %>
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="<%= incident_badge_class(report.incident_type) %> text-xs font-semibold px-2 py-0.5 rounded-full">
+                <%= report.incident_type.humanize %>
+              </span>
+              <span class="text-xs text-gray-400"><%= time_ago_in_words(report.created_at) %> ago</span>
+            </div>
+            <p class="font-semibold text-gray-800 text-sm"><%= report.location %></p>
+            <p class="text-gray-600 text-sm mt-1"><%= report.description %></p>
+          </div>
+          <% if report.photo.attached? %>
+            <%= image_tag report.photo, class: "w-20 h-20 object-cover rounded-lg flex-shrink-0" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
